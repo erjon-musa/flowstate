@@ -1,0 +1,443 @@
+/* FinTrack Custom Design System */
+
+:root {
+  /* Base Fonts */
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  --font-display: 'Outfit', var(--font-sans);
+
+  /* Animations */
+  --transition-fast: 0.15s ease;
+  --transition-normal: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Dark Theme Variables (Default) */
+  --bg-app: radial-gradient(circle at top left, hsl(222, 47%, 11%), hsl(224, 60%, 5%));
+  --bg-canvas: hsl(224, 60%, 5%);
+  --bg-card: hsla(223, 47%, 14%, 0.6);
+  --bg-card-hover: hsla(223, 47%, 18%, 0.75);
+  --bg-input: hsla(223, 47%, 8%, 0.8);
+  --bg-modal: hsla(224, 60%, 4%, 0.9);
+  
+  --text-primary: hsl(210, 40%, 98%);
+  --text-secondary: hsl(215, 20%, 70%);
+  --text-tertiary: hsl(215, 14%, 48%);
+  
+  --border-color: hsla(217, 25%, 35%, 0.25);
+  --border-color-hover: hsla(217, 25%, 50%, 0.4);
+  --glow-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  --glass-blur: blur(12px);
+
+  /* Status Colors */
+  --color-income: hsl(150, 84%, 44%);
+  --color-income-rgb: 46, 175, 96;
+  --color-expense: hsl(350, 89%, 60%);
+  --color-expense-rgb: 239, 68, 68;
+  --color-primary: hsl(150, 84%, 44%);
+  --color-primary-hover: hsl(150, 84%, 52%);
+  --color-success: hsl(150, 84%, 44%);
+  --color-warning: hsl(43, 96%, 50%);
+  --color-danger: hsl(350, 89%, 60%);
+  
+  /* Layout constraints */
+  --max-width: 1200px;
+}
+
+/* Light Theme overrides */
+:root.light-theme {
+  --bg-app: radial-gradient(circle at top left, hsl(210, 40%, 98%), hsl(214, 30%, 92%));
+  --bg-canvas: hsl(214, 30%, 92%);
+  --bg-card: hsla(0, 0%, 100%, 0.7);
+  --bg-card-hover: hsla(0, 0%, 100%, 0.9);
+  --bg-input: hsla(0, 0%, 100%, 0.9);
+  --bg-modal: hsla(0, 0%, 100%, 0.95);
+  
+  --text-primary: hsl(222, 47%, 12%);
+  --text-secondary: hsl(215, 25%, 35%);
+  --text-tertiary: hsl(215, 16%, 55%);
+  
+  --border-color: hsla(215, 20%, 80%, 0.45);
+  --border-color-hover: hsla(215, 20%, 65%, 0.6);
+  --glow-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.08);
+  --glass-blur: blur(16px);
+  
+  --color-income: hsl(150, 84%, 38%);
+  --color-expense: hsl(350, 89%, 55%);
+  --color-primary: hsl(150, 84%, 38%);
+  --color-primary-hover: hsl(150, 84%, 30%);
+}
+
+:root.light-theme body {
+  background-color: var(--bg-canvas);
+  background-image: 
+    radial-gradient(circle at 50% 0%, rgba(24, 180, 110, 0.05) 0%, transparent 60%),
+    linear-gradient(to right, rgba(0, 0, 0, 0.015) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.015) 1px, transparent 1px);
+}
+
+/* Base Styles */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg-canvas);
+  background-image: 
+    radial-gradient(circle at 50% 0%, rgba(24, 180, 110, 0.08) 0%, transparent 60%),
+    radial-gradient(circle at 100% 60%, rgba(24, 180, 110, 0.04) 0%, transparent 40%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+  background-attachment: fixed;
+  color: var(--text-primary);
+  min-height: 100vh;
+  line-height: 1.5;
+  transition: background var(--transition-slow), color var(--transition-normal);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-tertiary);
+}
+
+/* Premium Layout & Glassmorphism Components */
+.app-container {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  min-height: 100vh;
+}
+
+.glass-card {
+  background: var(--bg-card);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 1.5rem;
+  box-shadow: var(--glow-shadow);
+  transition: transform var(--transition-normal), border-color var(--transition-normal), background-color var(--transition-normal);
+}
+
+.glass-card-interactive:hover {
+  transform: translateY(-4px);
+  border-color: var(--border-color-hover);
+  background: var(--bg-card-hover);
+}
+
+/* Inputs & Form Controls */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+  position: relative;
+}
+
+.form-group label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  font-family: var(--font-display);
+  letter-spacing: 0.02em;
+}
+
+.form-input {
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  width: 100%;
+}
+
+.form-input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px hsla(150, 84%, 44%, 0.2);
+}
+
+/* Delayed Form Validation Styling using :user-valid and :user-invalid */
+.form-input:user-invalid {
+  border-color: var(--color-danger);
+  box-shadow: 0 0 0 3px hsla(350, 89%, 60%, 0.15);
+}
+
+.form-input:user-valid {
+  border-color: var(--color-success);
+}
+
+.error-message {
+  font-size: 0.75rem;
+  color: var(--color-danger);
+  margin-top: 0.25rem;
+  display: none;
+  font-weight: 500;
+}
+
+/* Show error message when input is user-invalid */
+.form-input:user-invalid + .error-message {
+  display: block;
+}
+
+/* Buttons */
+.btn {
+  font-family: var(--font-display);
+  font-weight: 600;
+  padding: 0.75rem 1.25rem;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: all var(--transition-fast);
+  font-size: 0.95rem;
+}
+
+.btn-primary {
+  background: var(--color-primary);
+  color: white;
+}
+
+.btn-primary:hover {
+  background: var(--color-primary-hover);
+  transform: translateY(-1px);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+.btn-secondary {
+  background: transparent;
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+}
+
+.btn-secondary:hover {
+  background: var(--border-color);
+  border-color: var(--border-color-hover);
+}
+
+.btn-danger {
+  background: var(--color-danger);
+  color: white;
+}
+
+.btn-danger:hover {
+  background: hsl(350, 89%, 50%);
+}
+
+.btn-text {
+  background: transparent;
+  color: var(--text-secondary);
+  padding: 0.5rem;
+}
+
+.btn-text:hover {
+  color: var(--text-primary);
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn var(--transition-normal) forwards;
+}
+
+/* Modal Overlay Styling */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--bg-modal);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 1.5rem;
+  opacity: 0;
+  animation: fadeInModal 0.25s forwards cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.modal-content {
+  width: 100%;
+  max-width: 500px;
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 20px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+  padding: 2rem;
+  position: relative;
+  transform: scale(0.95);
+  animation: scaleUpModal 0.3s forwards cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes fadeInModal {
+  to { opacity: 1; }
+}
+
+@keyframes scaleUpModal {
+  to { transform: scale(1); }
+}
+
+/* Utility layout helpers */
+.flex-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 768px) {
+  .grid-2 {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Settings popover menu styling */
+.settings-menu {
+  position: absolute;
+  right: 0;
+  top: 120%;
+  z-index: 100;
+  width: 180px;
+  padding: 0.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+  border-radius: 12px;
+  background: var(--bg-modal);
+  border: 1px solid var(--border-color);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  transform-origin: top right;
+  animation: popoverFadeIn 0.15s ease-out;
+}
+
+@keyframes popoverFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Animated Ambient Glow Blobs */
+.bg-glow {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(120px);
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.08;
+  transition: opacity var(--transition-slow);
+}
+
+:root.light-theme .bg-glow {
+  opacity: 0.05;
+}
+
+.blob-1 {
+  width: 450px;
+  height: 450px;
+  background: var(--color-primary);
+  top: -120px;
+  left: 15%;
+  animation: float-1 25s ease-in-out infinite alternate;
+}
+
+.blob-2 {
+  width: 380px;
+  height: 380px;
+  background: hsl(150, 84%, 44%);
+  bottom: 8%;
+  right: 8%;
+  animation: float-2 20s ease-in-out infinite alternate;
+}
+
+.blob-3 {
+  width: 320px;
+  height: 320px;
+  background: hsl(180, 70%, 40%);
+  top: 35%;
+  left: -60px;
+  animation: float-3 22s ease-in-out infinite alternate;
+}
+
+@keyframes float-1 {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(80px, 40px) scale(1.15); }
+}
+
+@keyframes float-2 {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(-60px, -60px) scale(0.85); }
+}
+
+@keyframes float-3 {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(45px, -35px) scale(1.1); }
+}
