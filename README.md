@@ -1,50 +1,46 @@
 # FlowState
 
-**A privacy-first personal expense ledger that lives entirely on your machine.**
+**A personal expense ledger that lives entirely on your machine — no accounts, no cloud, no bank linking.**
 
-Personal finance tools force a bad trade: bank apps miscategorize half of what they see, and every polished budgeting app demands bank credentials through a third-party aggregator before it does anything useful. FlowState takes the opposite approach: no accounts, no cloud, no bank linking. Every transaction, every balance, every chart is computed and stored locally. Your financial data never leaves your computer.
+Most budgeting tools force a bad trade: hand your bank credentials to a third-party aggregator, or settle for a bank app that miscategorizes half of what it sees. FlowState refuses the trade. Every transaction, every balance, every chart is computed and stored locally. Financial data never leaves the computer it runs on — and never will.
+
+## Why it's different
+
+**The math is honest.** Log a repayment — a friend paying you back, a refund, a reimbursement — as income under the same category, and FlowState automatically nets it against that category's spending. Repayments reduce "Money Out" instead of inflating "Money In," so the savings rate is real, not flattered. No manual "reimbursed" checkboxes, no double counting.
+
+**Pace beats totals.** Knowing October cost $2,400 is trivia. Knowing today's spending is 8% ahead of where last month stood *on the same day* is actionable. FlowState's day-normalized pace comparison answers the question that actually matters — "am I running hot this month?" — with a draggable day-by-day slider to prove it.
+
+**Density is respect.** The ledger reads like a well-set bank statement: date-grouped rows, aligned tabular figures, a dozen-plus entries per screen. The dashboard opens with the number that matters most — total position — and flows through vitals, cash flow, and category breakdown as one composed page, not a wall of widget boxes.
 
 ## Features
 
-- **Three focused views** — a Dashboard for the current month at a glance, an Analytics tab for month-by-month deep dives, and a Ledger for managing every transaction.
-- **Automatic category net spending** — log a repayment (a friend paying you back, a refund, a reimbursement) as income under the same category, and it offsets that category's spending automatically. Repayments reduce your "Money Out" instead of inflating your "Money In", so your savings rate stays mathematically honest. No manual "reimbursed" checkboxes.
-- **Month-over-month pace tracking** — an interactive day-of-month slider compares spending through day *N* of this month against the same window last month, revealing true spending pace instead of raw totals.
-- **Wants vs. needs breakdown** — see what share of each month went to essentials versus discretionary spending.
-- **Top merchants & forecasting** — your most frequent spending destinations, plus a projected month-end total based on your current pace.
-- **Balance reconciliation** — enter what your accounts actually hold right now, and FlowState back-calculates starting balances so the ledger lines up with reality.
-- **CSV import & export** — your data is portable. Export the full ledger any time; import it back or bring data in from elsewhere.
-- **Custom categories** — create your own categories with a color and icon picker.
-- **Dark & light themes** — a glassmorphism UI with ambient animated backdrops, and every chart hand-rolled in SVG. No chart library.
+- **Dashboard** — total position hero with checking/savings split, month vitals (money in, money out, savings rate, net), six-month cash-flow chart, category donut with net-of-repayment breakdown, and a built-in coach line that reads the month's pace
+- **Analytics** — month-by-month deep dives: daily average, wants-vs-needs split, top merchants, month-end forecast, and per-category drill-downs with full transaction detail
+- **Ledger** — search, category and flow-type filters, sorting, and one-click transaction inspection across the entire history
+- **Pace tracking** — day-normalized month-over-month comparison with an interactive 1–31 day slider
+- **Balance reconciliation** — enter what the accounts actually hold and FlowState back-calculates starting balances so the ledger matches reality
+- **CSV import & export** — the data is portable, both directions, including savings transactions
+- **Custom categories** — color and icon picker, with automatic repayment netting on every category
+- **Two considered themes** — Porcelain (warm-white, cobalt accent) and Arctic (cool near-black), one keystroke apart, set in Manrope with tabular numerals throughout
 
-## Screenshots
+## Tech
 
-<!-- Dashboard: KPI cards, cash flow chart, month-over-month pace slider -->
-<!-- Analytics: category breakdown, wants vs. needs, top merchants -->
-<!-- Ledger: transaction list with search and filters -->
+React 19 · TypeScript · Vite 8 · lucide-react · hand-rolled SVG charts · vanilla CSS design tokens
 
-*Screenshots coming soon.*
-
-## Tech stack
-
-- [React 19](https://react.dev/) + [TypeScript](https://www.typescriptlang.org/)
-- [Vite 8](https://vite.dev/) for dev server and builds
-- [lucide-react](https://lucide.dev/) for icons
-- Vanilla CSS design system — no UI framework, no chart library, no backend services
+No UI framework, no chart library, no backend service. The entire app is a single-page React application with a design system defined in one CSS file.
 
 ## Getting started
 
-Requires [Node.js](https://nodejs.org/) 20 or later.
+Requires [Node.js](https://nodejs.org/) 20+.
 
 ```bash
-git clone https://github.com/<your-username>/flowstate.git
+git clone <repo-url>
 cd flowstate
 npm install
 npm run dev
 ```
 
-The app runs at `http://localhost:5173`. On first launch it seeds a fictional demo ledger so you can explore the interface — clear it from the Ledger tab's settings menu when you're ready to track your own spending.
-
-Other scripts:
+Open `http://localhost:5173`. First launch seeds a fictional demo ledger to explore; clear it from the Ledger tab's settings menu to start tracking for real.
 
 ```bash
 npm run build     # type-check + production build
@@ -52,18 +48,15 @@ npm run lint      # oxlint
 npm run preview   # preview the production build
 ```
 
-## How your data is stored
+## How data is stored
 
-FlowState has no backend. When you run the dev server (`npm run dev`), a small Vite middleware persists your ledger to a local `data/db.json` file (gitignored) and mirrors it to your browser's localStorage. The file is the source of truth on load, which means your data survives browser resets and can be backed up by copying one JSON file.
+There is no server. In dev mode, a small Vite middleware persists the ledger to a local `data/db.json` file (gitignored) and mirrors it to localStorage — data survives browser resets and backs up by copying one JSON file. A static production build runs on localStorage alone: fully functional, scoped to one browser. For day-to-day personal use, the dev server is the intended runtime.
 
-In a static production build the file middleware isn't present, so the app runs on localStorage alone — fully functional, but scoped to one browser. For day-to-day personal use, the dev server is the intended way to run it.
-
-The demo data that ships with the app is entirely fictional.
+The demo seed data is entirely fictional.
 
 ## Roadmap
 
-- **Local AI financial coach** — an on-device advisor powered by [LM Studio](https://lmstudio.ai/) and a local Gemma model. It will read your monthly summary — category nets, pace, top merchants — and suggest concrete ways to redirect spending, including cheaper alternatives to where your money actually goes. Spending coaching only, never investment advice, and because the model runs locally, your financial data still never leaves your machine.
-- **Bank statement ingestion** — bootstrap the ledger by dropping in PDF or CSV bank statements, parsed by a local vision model. No bank linking, ever.
-- **Budgets per category** — set monthly targets with progress bars in the Analytics view.
-- **Custom category icons** — expand the icon picker beyond the current presets.
-- **Polish** — dynamic month names in the coach copy, full `savings`-type round-trip through CSV import.
+- **Local AI financial coach** — an on-device advisor powered by [LM Studio](https://lmstudio.ai/) and a local Gemma model, reading the monthly summary and suggesting concrete spending alternatives. Coaching only, never investment advice — and because the model runs locally, financial data still never leaves the machine.
+- **Bank statement ingestion** — bootstrap the ledger from PDF/CSV statements parsed by a local vision model. No bank linking, ever.
+- **Per-category budgets** — monthly targets with progress tracking in Analytics.
+- **Custom category icons** — expand the picker beyond the current presets.

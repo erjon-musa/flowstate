@@ -1,6 +1,5 @@
 import React from 'react';
 import type { DashboardStats as StatsType } from '../utils/types';
-import { ArrowUpRight, ArrowDownRight, Wallet, PiggyBank } from 'lucide-react';
 
 interface DashboardStatsProps {
   stats: StatsType;
@@ -15,105 +14,69 @@ export const DashboardStats: React.FC<DashboardStatsProps> = ({ stats, monthLabe
     }).format(val);
   };
 
-  const isNetPositive = stats.netBalance >= 0;
+  const totalPosition = stats.netBalance + stats.totalSavings;
+  const netThisMonth = stats.totalIncome - stats.totalExpense;
 
   return (
-    <div
-      style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-        gap: '1.25rem',
-        width: '100%'
-      }}
-    >
-      {/* Liquid Checking Balance Card */}
-      <div className="glass-card flex-between animate-fade-in" style={{ animationDelay: '0.1s' }}>
-        <div>
-          <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-            Checking & Daily Cash
-          </p>
-          <h3 style={{ fontSize: '1.8rem', marginTop: '0.5rem', fontFamily: 'var(--font-display)', color: isNetPositive ? 'var(--text-primary)' : 'var(--color-danger)' }}>
-            {formatCurrency(stats.netBalance)}
-          </h3>
-        </div>
-        <div
+    <div className="animate-fade-in" style={{ width: '100%' }}>
+      {/* Hero: total position, direct on canvas */}
+      <div style={{ padding: '0.5rem 0 1.5rem' }}>
+        <p className="k-label">Total position</p>
+        <p
+          className="money"
           style={{
-            background: isNetPositive ? 'hsla(250, 89%, 65%, 0.15)' : 'hsla(350, 89%, 60%, 0.15)',
-            color: isNetPositive ? 'var(--color-primary)' : 'var(--color-danger)',
-            padding: '0.75rem',
-            borderRadius: '12px'
+            fontSize: '2.4rem',
+            fontWeight: 600,
+            lineHeight: 1.15,
+            letterSpacing: '-0.02em',
+            color: 'var(--text-primary)',
+            marginTop: '0.35rem'
           }}
         >
-          <Wallet size={24} />
-        </div>
+          {formatCurrency(totalPosition)}
+        </p>
+        <p style={{ fontSize: '0.85rem', color: 'var(--text-tertiary)', marginTop: '0.3rem' }}>
+          {formatCurrency(stats.netBalance)} checking · {formatCurrency(stats.totalSavings)} saved
+        </p>
       </div>
 
-      {/* Savings Account Balance Card */}
-      <div className="glass-card flex-between animate-fade-in" style={{ animationDelay: '0.2s' }}>
+      {/* Vitals band */}
+      <div className="band" style={{ borderTop: '1px solid var(--border-color)' }}>
         <div>
-          <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-            Savings Accounts
-          </p>
-          <h3 style={{ fontSize: '1.8rem', marginTop: '0.5rem', fontFamily: 'var(--font-display)', color: 'var(--color-primary)' }}>
-            {formatCurrency(stats.totalSavings)}
-          </h3>
-          <p style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)', marginTop: '0.25rem', fontWeight: 500 }}>
-            Savings Rate ({monthLabel}): {stats.savingsRate.toFixed(1)}%
-          </p>
-        </div>
-        <div
-          style={{
-            background: 'rgba(245, 158, 11, 0.15)',
-            color: 'var(--color-warning)',
-            padding: '0.75rem',
-            borderRadius: '12px'
-          }}
-        >
-          <PiggyBank size={24} />
-        </div>
-      </div>
-
-      {/* Money In Card */}
-      <div className="glass-card flex-between animate-fade-in" style={{ animationDelay: '0.3s' }}>
-        <div>
-          <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-            Money In ({monthLabel})
-          </p>
-          <h3 style={{ fontSize: '1.8rem', marginTop: '0.5rem', fontFamily: 'var(--font-display)', color: 'var(--color-income)' }}>
+          <p className="k-label">Money in · {monthLabel}</p>
+          <p className="money" style={{ fontSize: '1.15rem', marginTop: '0.3rem' }}>
             {formatCurrency(stats.totalIncome)}
-          </h3>
-        </div>
-        <div
-          style={{
-            background: 'rgba(46, 175, 96, 0.15)',
-            color: 'var(--color-income)',
-            padding: '0.75rem',
-            borderRadius: '12px'
-          }}
-        >
-          <ArrowUpRight size={24} />
-        </div>
-      </div>
-
-      {/* Money Out Card */}
-      <div className="glass-card flex-between animate-fade-in" style={{ animationDelay: '0.4s' }}>
-        <div>
-          <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-            Money Out ({monthLabel})
           </p>
-          <h3 style={{ fontSize: '1.8rem', marginTop: '0.5rem', fontFamily: 'var(--font-display)', color: 'var(--color-expense)' }}>
-            {formatCurrency(stats.totalExpense)}
-          </h3>
+          <p style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)', marginTop: '0.15rem' }}>
+            all inflows
+          </p>
         </div>
-        <div
-          style={{
-            background: 'rgba(239, 68, 68, 0.15)',
-            color: 'var(--color-expense)',
-            padding: '0.75rem',
-            borderRadius: '12px'
-          }}
-        >
-          <ArrowDownRight size={24} />
+        <div>
+          <p className="k-label">Money out · {monthLabel}</p>
+          <p className="money" style={{ fontSize: '1.15rem', marginTop: '0.3rem' }}>
+            {formatCurrency(stats.totalExpense)}
+          </p>
+          <p style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)', marginTop: '0.15rem' }}>
+            all outflows
+          </p>
+        </div>
+        <div>
+          <p className="k-label">Savings rate</p>
+          <p className="money" style={{ fontSize: '1.15rem', marginTop: '0.3rem' }}>
+            {stats.savingsRate.toFixed(1)}%
+          </p>
+          <p style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)', marginTop: '0.15rem' }}>
+            of income set aside
+          </p>
+        </div>
+        <div>
+          <p className="k-label">Net this month</p>
+          <p className="money" style={{ fontSize: '1.15rem', marginTop: '0.3rem' }}>
+            {formatCurrency(netThisMonth)}
+          </p>
+          <p style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)', marginTop: '0.15rem' }}>
+            in less out
+          </p>
         </div>
       </div>
     </div>

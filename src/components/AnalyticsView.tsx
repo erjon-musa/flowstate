@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import type { Transaction, Category } from '../utils/types';
-import { Calendar, TrendingUp, Sliders, ShoppingBag, Percent, ArrowUpRight, X } from 'lucide-react';
+import { Calendar, X } from 'lucide-react';
 
 interface AnalyticsViewProps {
   transactions: Transaction[];
@@ -65,10 +65,10 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ transactions, cate
     });
 
     const uniqueCatIds = Array.from(new Set([...Object.keys(expenseMap), ...Object.keys(repaymentMap)]));
-    
+
     let totalSpent = 0;
     let essentialSpend = 0;
-    
+
     uniqueCatIds.forEach((id) => {
       const exp = expenseMap[id] || 0;
       const rep = repaymentMap[id] || 0;
@@ -253,21 +253,27 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ transactions, cate
   const selectedMonthLabel = monthsList.find(([key]) => key === selectedMonth)?.[1] || selectedMonth;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-      
-      {/* Selector Area */}
-      <div className="glass-card flex-between animate-fade-in" style={{ padding: '1.25rem 1.5rem', borderRadius: '16px' }}>
-        <div className="flex-row" style={{ gap: '0.5rem' }}>
-          <Calendar size={18} style={{ color: 'var(--color-primary)' }} />
-          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.15rem', fontWeight: 700 }}>
-            Monthly Breakdowns & Stats
-          </h2>
+    <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column' }}>
+      {/* Scoped responsive rules: two open columns with a vertical hairline on desktop, stacked below 768px */}
+      <style>{`
+        .av-cols { display: grid; grid-template-columns: 1fr; }
+        @media (min-width: 768px) {
+          .av-cols { grid-template-columns: 1fr 1fr; column-gap: 1.75rem; }
+          .av-cols > * + * { border-left: 1px solid var(--border-color); padding-left: 1.75rem; }
+        }
+      `}</style>
+
+      {/* Control line: label + month select, no boxed card */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap', padding: '0.25rem 0 1rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <Calendar size={16} style={{ color: 'var(--text-tertiary)' }} />
+          <span className="k-label">Monthly breakdowns</span>
         </div>
         <select
           value={selectedMonth}
           onChange={(e) => setSelectedMonth(e.target.value)}
           className="form-input"
-          style={{ width: '180px', padding: '0.4rem 0.8rem', fontSize: '0.85rem', margin: 0 }}
+          style={{ width: 'auto', minWidth: '170px', padding: '0.4rem 0.75rem', fontSize: '0.85rem', borderRadius: '8px', margin: 0 }}
         >
           {monthsList.map(([key, label]) => (
             <option key={key} value={key}>
@@ -277,75 +283,61 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ transactions, cate
         </select>
       </div>
 
-      {/* Grid of Key monthly stats */}
-      <div className="grid-4 animate-fade-in" style={{ animationDelay: '0.05s' }}>
-        {/* Metric 1 */}
-        <div className="glass-card" style={{ padding: '1.25rem', borderRadius: '16px' }}>
-          <span style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)', fontWeight: 600, textTransform: 'uppercase' }}>
-            Total Month Spend
-          </span>
-          <h3 style={{ fontSize: '1.8rem', fontFamily: 'var(--font-display)', fontWeight: 800, marginTop: '0.5rem', color: 'var(--color-danger)' }}>
-            -${stats.totalSpent.toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-          </h3>
-          <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '0.25rem' }}>
+      {/* Key monthly stats: one band of four inline stats, hairline dividers between */}
+      <div className="band section" style={{ padding: '0.35rem 0 0.5rem' }}>
+        <div>
+          <span className="k-label">Total month spend</span>
+          <div className="money" style={{ fontSize: '1.1rem', marginTop: '0.4rem', color: 'var(--text-primary)' }}>
+            ${stats.totalSpent.toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+          </div>
+          <p style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)', marginTop: '0.15rem' }}>
             For {selectedMonthLabel}
           </p>
         </div>
 
-        {/* Metric 2 */}
-        <div className="glass-card" style={{ padding: '1.25rem', borderRadius: '16px' }}>
-          <span style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)', fontWeight: 600, textTransform: 'uppercase' }}>
-            Daily Average
-          </span>
-          <h3 style={{ fontSize: '1.8rem', fontFamily: 'var(--font-display)', fontWeight: 800, marginTop: '0.5rem', color: 'var(--text-primary)' }}>
+        <div>
+          <span className="k-label">Daily average</span>
+          <div className="money" style={{ fontSize: '1.1rem', marginTop: '0.4rem', color: 'var(--text-primary)' }}>
             ${stats.dailyAvg.toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-          </h3>
-          <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '0.25rem' }}>
+          </div>
+          <p style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)', marginTop: '0.15rem' }}>
             Based on days elapsed
           </p>
         </div>
 
-        {/* Metric 3 */}
-        <div className="glass-card" style={{ padding: '1.25rem', borderRadius: '16px' }}>
-          <span style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)', fontWeight: 600, textTransform: 'uppercase' }}>
-            Wants vs Needs
-          </span>
-          <h3 style={{ fontSize: '1.8rem', fontFamily: 'var(--font-display)', fontWeight: 800, marginTop: '0.5rem', color: 'var(--color-primary)' }}>
+        <div>
+          <span className="k-label">Wants vs needs</span>
+          <div className="money" style={{ fontSize: '1.1rem', marginTop: '0.4rem', color: 'var(--text-primary)' }}>
             {stats.wantsPct.toFixed(1)}%
-          </h3>
-          <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '0.25rem' }}>
-            Discretionary luxury ratio
+          </div>
+          <p style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)', marginTop: '0.15rem' }}>
+            Discretionary share of spend
           </p>
         </div>
 
-        {/* Metric 4 */}
-        <div className="glass-card" style={{ padding: '1.25rem', borderRadius: '16px' }}>
-          <span style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)', fontWeight: 600, textTransform: 'uppercase' }}>
-            Transactions logged
-          </span>
-          <h3 style={{ fontSize: '1.8rem', fontFamily: 'var(--font-display)', fontWeight: 800, marginTop: '0.5rem', color: 'var(--text-primary)' }}>
+        <div>
+          <span className="k-label">Transactions logged</span>
+          <div className="money" style={{ fontSize: '1.1rem', marginTop: '0.4rem', color: 'var(--text-primary)' }}>
             {stats.txCount}
-          </h3>
-          <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '0.25rem' }}>
+          </div>
+          <p style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)', marginTop: '0.15rem' }}>
             Entries in ledger
           </p>
         </div>
       </div>
 
-      {/* Main Charts & Table section */}
-      <div className="grid-2" style={{ gap: '1.5rem' }}>
-        
-        {/* Left Side: Monthly Category Pie Chart */}
-        <div className="glass-card flex-col animate-fade-in" style={{ padding: '1.5rem', borderRadius: '20px', gap: '1.25rem', animationDelay: '0.1s' }}>
-          <div className="flex-row" style={{ gap: '0.5rem' }}>
-            <Percent size={18} style={{ color: 'var(--color-primary)' }} />
-            <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.05rem', fontWeight: 700 }}>
-              Category Breakdown Pie Chart
-            </h3>
+      {/* Two open columns: category donut | wants-vs-needs + top merchants */}
+      <div className="av-cols">
+
+        {/* Left: Monthly Category Donut Chart */}
+        <div className="section">
+          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '1rem', marginBottom: '1rem' }}>
+            <span className="k-label">Category breakdown</span>
+            <span style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)' }}>{selectedMonthLabel}</span>
           </div>
 
           {categoryBreakdown.length === 0 ? (
-            <div style={{ height: '220px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-tertiary)' }}>
+            <div style={{ height: '220px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-tertiary)', fontSize: '0.85rem' }}>
               No expenses recorded for this month.
             </div>
           ) : (
@@ -380,10 +372,10 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ transactions, cate
                     textAlign: 'center'
                   }}
                 >
-                  <span style={{ fontSize: '0.7rem', color: 'var(--text-tertiary)', fontWeight: 600, textTransform: 'uppercase' }}>
+                  <span className="k-label" style={{ fontSize: '0.65rem' }}>
                     Spent
                   </span>
-                  <h4 style={{ fontSize: '1.1rem', fontWeight: 800, margin: 0, fontFamily: 'var(--font-display)', color: 'var(--text-primary)' }}>
+                  <h4 className="money" style={{ fontSize: '1.1rem', margin: 0, color: 'var(--text-primary)' }}>
                     ${stats.totalSpent.toLocaleString('en-CA', { maximumFractionDigits: 0 })}
                   </h4>
                 </div>
@@ -392,19 +384,19 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ transactions, cate
               {/* Legends list */}
               <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '0.25rem', maxHeight: '200px', overflowY: 'auto', paddingRight: '0.5rem', minWidth: '180px' }}>
                 {donutData.map((slice) => (
-                  <div 
-                    key={slice.id} 
+                  <div
+                    key={slice.id}
                     className="flex-between"
                     onClick={() => setSelectedCategory(slice.id)}
-                    style={{ 
-                      fontSize: '0.825rem', 
-                      cursor: 'pointer', 
-                      padding: '0.35rem 0.5rem', 
+                    style={{
+                      fontSize: '0.825rem',
+                      cursor: 'pointer',
+                      padding: '0.35rem 0.5rem',
                       borderRadius: '8px',
                       transition: 'background var(--transition-fast)',
-                      background: selectedCategory === slice.id ? 'var(--bg-input)' : 'transparent'
+                      background: selectedCategory === slice.id ? 'var(--bg-card-hover)' : 'transparent'
                     }}
-                    onMouseEnter={(e) => e.currentTarget.style.background = 'var(--bg-input)'}
+                    onMouseEnter={(e) => e.currentTarget.style.background = 'var(--bg-card-hover)'}
                     onMouseLeave={(e) => {
                       if (selectedCategory !== slice.id) {
                         e.currentTarget.style.background = 'transparent';
@@ -417,8 +409,9 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ transactions, cate
                         {slice.name}
                       </span>
                     </div>
-                    <span style={{ fontWeight: 600, color: 'var(--text-primary)', flexShrink: 0 }}>
-                      ${slice.amount.toFixed(0)} ({slice.percentage.toFixed(0)}%)
+                    <span style={{ flexShrink: 0, display: 'inline-flex', alignItems: 'baseline', gap: '0.35rem' }}>
+                      <span className="money" style={{ color: 'var(--text-primary)' }}>${slice.amount.toFixed(0)}</span>
+                      <span style={{ color: 'var(--text-tertiary)', fontSize: '0.75rem' }}>{slice.percentage.toFixed(0)}%</span>
                     </span>
                   </div>
                 ))}
@@ -427,27 +420,25 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ transactions, cate
           )}
         </div>
 
-        {/* Right Side: Wants vs Needs Details & Top Merchants */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-          
-          {/* Wants vs Needs card */}
-          <div className="glass-card animate-fade-in" style={{ padding: '1.5rem', borderRadius: '20px', animationDelay: '0.15s' }}>
-            <div className="flex-row" style={{ gap: '0.5rem', marginBottom: '1.25rem' }}>
-              <Sliders size={18} style={{ color: 'var(--color-primary)' }} />
-              <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.05rem', fontWeight: 700 }}>
-                Discretionary Wants vs. Essential Needs
-              </h3>
+        {/* Right: Wants vs Needs distribution + Top Merchants */}
+        <div>
+
+          {/* Wants vs Needs */}
+          <div className="section">
+            <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '1rem', marginBottom: '1rem' }}>
+              <span className="k-label">Wants vs needs</span>
+              <span style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)' }}>Discretionary vs. essential</span>
             </div>
 
             {stats.totalSpent === 0 ? (
-              <p style={{ fontSize: '0.85rem', color: 'var(--text-tertiary)' }}>No data available for this month.</p>
+              <p style={{ fontSize: '0.85rem', color: 'var(--text-tertiary)', margin: 0 }}>No data available for this month.</p>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                <div style={{ display: 'flex', height: '14px', borderRadius: '7px', overflow: 'hidden', background: 'var(--border-color)', border: '1px solid var(--border-color)' }}>
+                <div style={{ display: 'flex', height: '10px', borderRadius: '5px', overflow: 'hidden', background: 'var(--border-color)' }}>
                   <div
                     style={{
                       width: `${100 - stats.wantsPct}%`,
-                      background: 'linear-gradient(90deg, hsl(142, 70%, 45%), hsl(142, 60%, 50%))',
+                      background: 'hsl(142, 70%, 45%)',
                       transition: 'width 0.4s ease'
                     }}
                     title={`Needs: $${stats.essentialSpend.toFixed(2)}`}
@@ -455,56 +446,52 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ transactions, cate
                   <div
                     style={{
                       width: `${stats.wantsPct}%`,
-                      background: 'linear-gradient(90deg, hsl(329, 85%, 55%), hsl(350, 85%, 60%))',
+                      background: 'hsl(329, 85%, 55%)',
                       transition: 'width 0.4s ease'
                     }}
                     title={`Wants: $${stats.wantsSpend.toFixed(2)}`}
                   />
                 </div>
 
-                <div className="flex-between" style={{ fontSize: '0.85rem' }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem 1.25rem', fontSize: '0.825rem' }}>
                   <div className="flex-row" style={{ gap: '0.4rem' }}>
-                    <span style={{ width: '10px', height: '10px', borderRadius: '3px', background: 'hsl(142, 70%, 45%)' }} />
+                    <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: 'hsl(142, 70%, 45%)', flexShrink: 0 }} />
                     <span style={{ color: 'var(--text-secondary)' }}>
-                      Needs (Essentials): <strong>${stats.essentialSpend.toFixed(0)}</strong> ({(100 - stats.wantsPct).toFixed(0)}%)
+                      Needs (Essentials): <strong className="money">${stats.essentialSpend.toFixed(0)}</strong> ({(100 - stats.wantsPct).toFixed(0)}%)
                     </span>
                   </div>
                   <div className="flex-row" style={{ gap: '0.4rem' }}>
-                    <span style={{ width: '10px', height: '10px', borderRadius: '3px', background: 'hsl(329, 85%, 55%)' }} />
+                    <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: 'hsl(329, 85%, 55%)', flexShrink: 0 }} />
                     <span style={{ color: 'var(--text-secondary)' }}>
-                      Wants (Discretionary): <strong>${stats.wantsSpend.toFixed(0)}</strong> ({stats.wantsPct.toFixed(0)}%)
+                      Wants (Discretionary): <strong className="money">${stats.wantsSpend.toFixed(0)}</strong> ({stats.wantsPct.toFixed(0)}%)
                     </span>
                   </div>
                 </div>
 
-                <div style={{ padding: '0.75rem', borderRadius: '10px', background: 'var(--bg-input)', border: '1px solid var(--border-color)', marginTop: '0.25rem' }}>
-                  <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.4, margin: 0 }}>
-                    <strong>Needs</strong> includes Transit, Groceries, Rent, Health, and Bills. <strong>Wants</strong> includes Lyft, Dining Out, Cafes, Nicotine, Leisure, Shopping, Gifts, and Tech.
-                  </p>
-                </div>
+                <p style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)', lineHeight: 1.5, margin: 0 }}>
+                  <strong>Needs</strong> covers Housing & Rent, Transportation, Bills & Utilities, Groceries, and Health & Fitness. <strong>Wants</strong> covers everything else — Food & Dining, Coffee & Cafes, Leisure & Fun, Shopping & Clothes, and the rest.
+                </p>
               </div>
             )}
           </div>
 
           {/* Top Merchants List */}
-          <div className="glass-card animate-fade-in" style={{ padding: '1.5rem', borderRadius: '20px', animationDelay: '0.2s' }}>
-            <div className="flex-row" style={{ gap: '0.5rem', marginBottom: '1rem' }}>
-              <ShoppingBag size={18} style={{ color: 'var(--color-primary)' }} />
-              <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.05rem', fontWeight: 700 }}>
-                Top Cash Outlets (Merchants)
-              </h3>
+          <div className="section">
+            <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '1rem', marginBottom: '0.75rem' }}>
+              <span className="k-label">Top merchants</span>
+              <span style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)' }}>Ranked by total spent</span>
             </div>
 
             {topMerchants.length === 0 ? (
               <p style={{ fontSize: '0.85rem', color: 'var(--text-tertiary)', margin: 0 }}>No records for this month.</p>
             ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div style={{ display: 'flex', flexDirection: 'column' }}>
                 {topMerchants.map((mer, idx) => (
-                  <div key={mer.name} className="flex-between" style={{ padding: '0.5rem 0', borderBottom: idx < topMerchants.length - 1 ? '1px solid var(--border-color)' : 'none' }}>
+                  <div key={mer.name} className="flex-between" style={{ padding: '0.55rem 0', borderBottom: idx < topMerchants.length - 1 ? '1px solid var(--border-color)' : 'none' }}>
                     <span style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-primary)' }}>
                       {idx + 1}. {mer.name}
                     </span>
-                    <span style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-secondary)' }}>
+                    <span className="money" style={{ fontSize: '0.85rem', color: 'var(--text-primary)' }}>
                       ${mer.amount.toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </span>
                   </div>
@@ -517,32 +504,31 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ transactions, cate
 
       </div>
 
-      {/* Bottom Row: Month Progress comparison (Current Month vs. Previous) */}
-      <div className="glass-card animate-fade-in" style={{ padding: '1.5rem', borderRadius: '20px', animationDelay: '0.25s' }}>
-        <div className="flex-row" style={{ gap: '0.5rem', marginBottom: '1.25rem' }}>
-          <TrendingUp size={18} style={{ color: 'var(--color-primary)' }} />
-          <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.05rem', fontWeight: 700 }}>
+      {/* Month-end forecast: current month vs. previous */}
+      <div className="section">
+        <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '1rem', marginBottom: '1.25rem' }}>
+          <span className="k-label">Month-end forecast</span>
+          <span style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)' }}>
             How {currentMonthForecast.currentLabel} is looking so far
-          </h3>
+          </span>
         </div>
 
         <div className="grid-2" style={{ gap: '2rem', alignItems: 'center' }}>
-          
+
           <div>
             <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-              In <strong>{currentMonthForecast.currentLabel}</strong>, you have spent <strong>${currentMonthForecast.mtdSpend.toLocaleString('en-CA', { minimumFractionDigits: 2 })}</strong> so far.
+              In <strong>{currentMonthForecast.currentLabel}</strong>, you have spent <strong className="money">${currentMonthForecast.mtdSpend.toLocaleString('en-CA', { minimumFractionDigits: 2 })}</strong> so far.
             </p>
             <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.5, marginTop: '0.5rem' }}>
-              Based on your daily spending velocity, you are projected to finish the month at <strong>${currentMonthForecast.projectedSpend.toLocaleString('en-CA', { maximumFractionDigits: 0 })}</strong>.
+              Based on your daily spending velocity, you are projected to finish the month at <strong className="money">${currentMonthForecast.projectedSpend.toLocaleString('en-CA', { maximumFractionDigits: 0 })}</strong>.
             </p>
-            
+
             {currentMonthForecast.prevFinalSpend > 0 && (
-              <div className="flex-row" style={{ gap: '0.5rem', marginTop: '1rem', background: 'rgba(255,255,255,0.03)', padding: '0.6rem 0.75rem', borderRadius: '10px', border: '1px solid var(--border-color)', alignSelf: 'flex-start', display: 'inline-flex' }}>
-                <ArrowUpRight size={16} style={{ color: currentMonthForecast.projectedSpend > currentMonthForecast.prevFinalSpend ? 'var(--color-danger)' : 'var(--color-income)' }} />
-                <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)' }}>
-                  {currentMonthForecast.projectedSpend > currentMonthForecast.prevFinalSpend 
-                    ? `Projected ${(currentMonthForecast.projectedSpend / currentMonthForecast.prevFinalSpend * 100 - 100).toFixed(0)}% HIGHER than ${currentMonthForecast.prevLabel}`
-                    : `Projected ${(100 - currentMonthForecast.projectedSpend / currentMonthForecast.prevFinalSpend * 100).toFixed(0)}% LOWER than ${currentMonthForecast.prevLabel}`}
+              <div style={{ marginTop: '1rem' }}>
+                <span className={currentMonthForecast.projectedSpend > currentMonthForecast.prevFinalSpend ? 'chip-bad' : 'chip-good'}>
+                  {currentMonthForecast.projectedSpend > currentMonthForecast.prevFinalSpend
+                    ? `▲ Projected ${(currentMonthForecast.projectedSpend / currentMonthForecast.prevFinalSpend * 100 - 100).toFixed(0)}% higher than ${currentMonthForecast.prevLabel}`
+                    : `▼ Projected ${(100 - currentMonthForecast.projectedSpend / currentMonthForecast.prevFinalSpend * 100).toFixed(0)}% lower than ${currentMonthForecast.prevLabel}`}
                 </span>
               </div>
             )}
@@ -553,7 +539,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ transactions, cate
             <div>
               <div className="flex-between" style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)', marginBottom: '0.25rem', fontWeight: 600 }}>
                 <span>{currentMonthForecast.prevLabel} (Final Spend)</span>
-                <span>${currentMonthForecast.prevFinalSpend.toLocaleString('en-CA', { maximumFractionDigits: 0 })}</span>
+                <span className="money">${currentMonthForecast.prevFinalSpend.toLocaleString('en-CA', { maximumFractionDigits: 0 })}</span>
               </div>
               <div style={{ height: '8px', background: 'var(--border-color)', borderRadius: '4px', overflow: 'hidden' }}>
                 <div style={{ width: '100%', height: '100%', background: 'var(--text-secondary)' }} />
@@ -564,31 +550,31 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ transactions, cate
             <div>
               <div className="flex-between" style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)', marginBottom: '0.25rem', fontWeight: 600 }}>
                 <span>{currentMonthForecast.currentLabel} MTD (Projected: ${currentMonthForecast.projectedSpend.toLocaleString('en-CA', { maximumFractionDigits: 0 })})</span>
-                <span>${currentMonthForecast.mtdSpend.toLocaleString('en-CA', { maximumFractionDigits: 0 })} spent</span>
+                <span className="money">${currentMonthForecast.mtdSpend.toLocaleString('en-CA', { maximumFractionDigits: 0 })} spent</span>
               </div>
               <div style={{ height: '8px', background: 'var(--border-color)', borderRadius: '4px', overflow: 'hidden', position: 'relative' }}>
                 {/* Projected layer */}
-                <div 
-                  style={{ 
-                    position: 'absolute', 
-                    left: 0, 
-                    top: 0, 
-                    height: '100%', 
-                    width: `${Math.min(100, (currentMonthForecast.projectedSpend / (currentMonthForecast.prevFinalSpend || 1)) * 100)}%`, 
-                    background: 'var(--color-primary-hover)', 
-                    opacity: 0.35 
-                  }} 
+                <div
+                  style={{
+                    position: 'absolute',
+                    left: 0,
+                    top: 0,
+                    height: '100%',
+                    width: `${Math.min(100, (currentMonthForecast.projectedSpend / (currentMonthForecast.prevFinalSpend || 1)) * 100)}%`,
+                    background: 'var(--color-primary-hover)',
+                    opacity: 0.35
+                  }}
                 />
                 {/* MTD layer */}
-                <div 
-                  style={{ 
-                    position: 'absolute', 
-                    left: 0, 
-                    top: 0, 
-                    height: '100%', 
-                    width: `${Math.min(100, (currentMonthForecast.mtdSpend / (currentMonthForecast.prevFinalSpend || 1)) * 100)}%`, 
-                    background: 'var(--color-primary)' 
-                  }} 
+                <div
+                  style={{
+                    position: 'absolute',
+                    left: 0,
+                    top: 0,
+                    height: '100%',
+                    width: `${Math.min(100, (currentMonthForecast.mtdSpend / (currentMonthForecast.prevFinalSpend || 1)) * 100)}%`,
+                    background: 'var(--color-primary)'
+                  }}
                 />
               </div>
             </div>
@@ -609,58 +595,42 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ transactions, cate
         const catTotal = Math.max(0, catExpenses.reduce((sum, t) => sum + t.amount, 0) - catIncomes.reduce((sum, t) => sum + t.amount, 0));
 
         return (
-          <div 
-            className="modal-overlay animate-fade-in"
-            style={{
-              position: 'fixed',
-              top: 0,
-              left: 0,
-              right: 0,
-              bottom: 0,
-              background: 'rgba(0, 0, 0, 0.6)',
-              backdropFilter: 'blur(8px)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              zIndex: 1000,
-              padding: '1rem'
-            }}
+          <div
+            className="modal-overlay"
             onClick={() => {
               setSelectedCategory(null);
               setExpandedTxId(null);
             }}
           >
-            <div 
-              className="glass-card animate-scale-up"
+            <div
+              className="modal-content"
               style={{
-                width: '100%',
                 maxWidth: '520px',
-                borderRadius: '24px',
                 padding: 0,
-                overflow: 'hidden',
-                boxShadow: '0 20px 40px rgba(0, 0, 0, 0.4)',
-                border: '1px solid var(--border-color)',
-                background: 'var(--bg-glass)'
+                overflow: 'hidden'
               }}
               onClick={(e) => e.stopPropagation()}
             >
-              {/* Header color band */}
-              <div 
+              {/* Header */}
+              <div
                 style={{
-                  background: `linear-gradient(135deg, ${catColor}, var(--bg-card))`,
-                  padding: '1.5rem',
+                  padding: '1.25rem 1.5rem',
                   display: 'flex',
                   justifyContent: 'space-between',
-                  alignItems: 'center',
+                  alignItems: 'flex-start',
+                  gap: '1rem',
                   borderBottom: '1px solid var(--border-color)'
                 }}
               >
-                <div>
-                  <h3 style={{ margin: 0, fontSize: '1.25rem', color: 'white', fontFamily: 'var(--font-display)', fontWeight: 800 }}>
-                    {catName} Log — {selectedMonthLabel}
-                  </h3>
-                  <span style={{ fontSize: '0.8rem', color: 'rgba(255, 255, 255, 0.8)', fontWeight: 500 }}>
-                    Total Spent: <strong>${catTotal.toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
+                    <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: catColor, flexShrink: 0 }} />
+                    <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 600, color: 'var(--text-primary)' }}>
+                      {catName} Log — {selectedMonthLabel}
+                    </h3>
+                  </div>
+                  <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', display: 'inline-block', marginTop: '0.25rem' }}>
+                    Total Spent: <strong className="money">${catTotal.toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>
                   </span>
                 </div>
                 <button
@@ -669,22 +639,29 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ transactions, cate
                     setExpandedTxId(null);
                   }}
                   style={{
-                    background: 'rgba(255, 255, 255, 0.15)',
-                    border: 'none',
-                    borderRadius: '50%',
-                    width: '32px',
-                    height: '32px',
+                    background: 'transparent',
+                    border: '1px solid var(--border-color)',
+                    borderRadius: '8px',
+                    width: '30px',
+                    height: '30px',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    color: 'white',
+                    color: 'var(--text-secondary)',
                     cursor: 'pointer',
-                    transition: 'background 0.2s'
+                    flexShrink: 0,
+                    transition: 'border-color 0.2s, color 0.2s'
                   }}
-                  onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(255, 255, 255, 0.25)'}
-                  onMouseLeave={(e) => e.currentTarget.style.background = 'rgba(255, 255, 255, 0.15)'}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.borderColor = 'var(--border-color-hover)';
+                    e.currentTarget.style.color = 'var(--text-primary)';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.borderColor = 'var(--border-color)';
+                    e.currentTarget.style.color = 'var(--text-secondary)';
+                  }}
                 >
-                  <X size={18} />
+                  <X size={16} />
                 </button>
               </div>
 
@@ -702,44 +679,44 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ transactions, cate
                       const hasNotes = !!t.details;
 
                       return (
-                        <div 
-                          key={t.id} 
+                        <div
+                          key={t.id}
                           onClick={() => hasNotes && setExpandedTxId(isExpanded ? null : t.id)}
-                          style={{ 
-                            display: 'flex', 
-                            flexDirection: 'column', 
-                            gap: '0.25rem', 
-                            padding: '0.75rem', 
-                            borderRadius: '12px', 
-                            background: 'var(--bg-input)', 
+                          style={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: '0.25rem',
+                            padding: '0.75rem',
+                            borderRadius: '10px',
+                            background: 'var(--bg-input)',
                             border: isExpanded ? `1px solid ${catColor}` : '1px solid var(--border-color)',
                             cursor: hasNotes ? 'pointer' : 'default',
                             transition: 'all 0.2s ease'
                           }}
                         >
                           <div className="flex-between">
-                            <span style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+                            <span style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-primary)' }}>
                               {t.title}
                             </span>
-                            <span 
-                              style={{ 
-                                fontSize: '0.9rem', 
-                                fontWeight: 800, 
-                                color: t.type === 'income' ? 'var(--color-income)' : 'var(--color-danger)'
+                            <span
+                              className="money"
+                              style={{
+                                fontSize: '0.9rem',
+                                color: t.type === 'income' ? 'var(--color-income)' : 'var(--text-primary)'
                               }}
                             >
-                              {t.type === 'income' ? '+' : '-'}${t.amount.toLocaleString('en-CA', { minimumFractionDigits: 2 })}
+                              {t.type === 'income' ? '+' : '−'}${t.amount.toLocaleString('en-CA', { minimumFractionDigits: 2 })}
                             </span>
                           </div>
                           <div className="flex-between" style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)' }}>
                             <span>{new Date(t.date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
                             {hasNotes && !isExpanded && (
-                              <span style={{ fontStyle: 'italic', maxWidth: '60%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                                📝 {t.details}
+                              <span style={{ fontStyle: 'italic', maxWidth: '60%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                {t.details}
                               </span>
                             )}
                             {t.type === 'income' && !isExpanded && (
-                              <span style={{ fontSize: '0.65rem', color: 'var(--color-income)', fontWeight: 600 }}>
+                              <span style={{ fontSize: '0.65rem', color: 'var(--text-tertiary)', fontWeight: 600 }}>
                                 [Repayment Offset]
                               </span>
                             )}
@@ -750,13 +727,13 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ transactions, cate
                             )}
                           </div>
                           {hasNotes && isExpanded && (
-                            <div 
-                              style={{ 
-                                marginTop: '0.5rem', 
-                                padding: '0.5rem 0.75rem', 
-                                background: 'rgba(0, 0, 0, 0.15)', 
-                                borderRadius: '8px', 
-                                fontSize: '0.8rem', 
+                            <div
+                              style={{
+                                marginTop: '0.5rem',
+                                padding: '0.5rem 0.75rem',
+                                background: 'var(--bg-card-hover)',
+                                borderRadius: '8px',
+                                fontSize: '0.8rem',
                                 color: 'var(--text-primary)',
                                 lineHeight: '1.4',
                                 borderLeft: `3px solid ${catColor}`,
@@ -769,8 +746,8 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ transactions, cate
                                 <strong>Notes:</strong> {t.details}
                               </div>
                               {t.type === 'income' && (
-                                <div style={{ fontSize: '0.7rem', color: 'var(--color-income)', fontWeight: 600 }}>
-                                  💡 This transaction offsets the expenses in this category.
+                                <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', fontWeight: 600 }}>
+                                  This transaction offsets the expenses in this category.
                                 </div>
                               )}
                             </div>
@@ -782,22 +759,16 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ transactions, cate
               </div>
 
               {/* Footer Close Actions */}
-              <div style={{ padding: '1rem 1.5rem', borderTop: '1px solid var(--border-color)', display: 'flex', justifyContent: 'flex-end', background: 'rgba(0,0,0,0.1)' }}>
+              <div style={{ padding: '1rem 1.5rem', borderTop: '1px solid var(--border-color)', display: 'flex', justifyContent: 'flex-end' }}>
                 <button
-                  className="btn"
+                  className="btn btn-primary"
                   onClick={() => {
                     setSelectedCategory(null);
                     setExpandedTxId(null);
                   }}
                   style={{
-                    padding: '0.5rem 1.25rem',
-                    borderRadius: '10px',
-                    fontSize: '0.85rem',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    background: 'var(--color-primary)',
-                    color: 'white',
-                    border: 'none'
+                    padding: '0.5rem 1.1rem',
+                    fontSize: '0.85rem'
                   }}
                 >
                   Close Log

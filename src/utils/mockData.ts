@@ -4,85 +4,85 @@ export const DEFAULT_CATEGORIES: Category[] = [
   {
     id: 'cat-salary',
     name: 'Salary & Income',
-    color: 'hsl(142, 72%, 40%)', // Emerald Green
+    color: '#2a78d6',
     icon: 'Briefcase'
   },
   {
     id: 'cat-rent',
     name: 'Housing & Rent',
-    color: 'hsl(262, 83%, 62%)', // Purple
+    color: '#2a78d6',
     icon: 'Home'
   },
   {
     id: 'cat-food',
     name: 'Food & Dining',
-    color: 'hsl(24, 95%, 53%)', // Coral Orange
+    color: '#1baf7a',
     icon: 'Utensils'
   },
   {
     id: 'cat-transit',
     name: 'Transportation',
-    color: 'hsl(199, 89%, 48%)', // Sky Blue
+    color: '#eda100',
     icon: 'Bus'
   },
   {
     id: 'cat-bills',
     name: 'Bills & Utilities',
-    color: 'hsl(0, 84%, 60%)', // Red
+    color: '#008300',
     icon: 'CreditCard'
   },
   {
     id: 'cat-tech',
     name: 'Tech & Gadgets',
-    color: 'hsl(329, 86%, 56%)', // Neon Pink
+    color: '#4a3aa7',
     icon: 'Cpu'
   },
   {
     id: 'cat-leisure',
     name: 'Leisure & Fun',
-    color: 'hsl(43, 96%, 50%)', // Amber Yellow
+    color: '#e34948',
     icon: 'Sparkles'
   },
   {
     id: 'cat-savings',
     name: 'Savings Account',
-    color: 'hsl(215, 80%, 55%)', // Indigo Blue
+    color: '#1baf7a',
     icon: 'PiggyBank'
   },
   {
     id: 'cat-groceries',
     name: 'Groceries',
-    color: 'hsl(100, 45%, 45%)', // Sage Green
+    color: '#e87ba4',
     icon: 'ShoppingBag'
   },
   {
     id: 'cat-coffee',
     name: 'Coffee & Cafes',
-    color: 'hsl(28, 45%, 45%)', // Coffee Brown
+    color: '#eb6834',
     icon: 'Coffee'
   },
   {
     id: 'cat-health',
     name: 'Health & Fitness',
-    color: 'hsl(174, 84%, 41%)', // Fresh Teal
+    color: '#2a78d6',
     icon: 'Activity'
   },
   {
     id: 'cat-shopping',
     name: 'Shopping & Clothes',
-    color: 'hsl(291, 64%, 55%)', // Plum/Magenta
+    color: '#1baf7a',
     icon: 'ShoppingBag'
   },
   {
     id: 'cat-gifts',
     name: 'Gifts & Donations',
-    color: 'hsl(49, 90%, 45%)', // Gold
+    color: '#eda100',
     icon: 'Gift'
   },
   {
     id: 'cat-snacks',
     name: 'Snacks & Convenience',
-    color: 'hsl(15, 85%, 55%)', // Peach/Coral
+    color: '#008300',
     icon: 'Apple'
   }
 ];

@@ -18,10 +18,28 @@ export const ThemeToggle: React.FC = () => {
 
   return (
     <button
-      className="btn btn-secondary flex-row"
       onClick={() => setIsLight(!isLight)}
       aria-label="Toggle visual theme"
-      style={{ padding: '0.5rem 1rem', borderRadius: '12px' }}
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: '0.45rem',
+        background: 'transparent',
+        border: '1px solid var(--border-color)',
+        borderRadius: '8px',
+        padding: '0.45rem 0.85rem',
+        color: 'var(--text-secondary)',
+        fontFamily: 'var(--font-sans)',
+        fontWeight: 600,
+        cursor: 'pointer',
+        transition: 'color var(--transition-fast), border-color var(--transition-fast)'
+      }}
+      onMouseEnter={(e) => {
+        e.currentTarget.style.color = 'var(--text-primary)';
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.color = 'var(--text-secondary)';
+      }}
     >
       {isLight ? (
         <>

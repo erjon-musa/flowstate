@@ -1,7 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import type { Transaction, Category } from '../utils/types';
 import { Search, Plus, Download, Upload, Info, Trash2, Settings, Coins } from 'lucide-react';
-import * as Icons from 'lucide-react';
 
 interface TransactionListProps {
   transactions: Transaction[];
@@ -70,7 +69,7 @@ export const TransactionList: React.FC<TransactionListProps> = ({
 
     // Header row
     const headers = ['ID', 'Title', 'Amount', 'Date', 'Type', 'CategoryName', 'Details'];
-    
+
     const rows = transactions.map((t) => {
       const cat = categories.find((c) => c.id === t.categoryId);
       const catName = cat ? cat.name : 'Unknown';
@@ -116,7 +115,7 @@ export const TransactionList: React.FC<TransactionListProps> = ({
         }
 
         const importedList: Transaction[] = [];
-        
+
         // Parse CSV fields carefully, ignoring header
         for (let i = 1; i < lines.length; i++) {
           const line = lines[i].trim();
@@ -130,7 +129,8 @@ export const TransactionList: React.FC<TransactionListProps> = ({
           const title = matches[1]?.replace(/^"|"$/g, '').trim() || 'Imported Transaction';
           const amount = parseFloat(matches[2]?.replace(/^"|"$/g, '').trim()) || 0;
           const date = matches[3]?.replace(/^"|"$/g, '').trim() || new Date().toISOString().slice(0,10);
-          const type = (matches[4]?.replace(/^"|"$/g, '').trim() === 'income' ? 'income' : 'expense') as 'income' | 'expense';
+          const raw = matches[4]?.replace(/^"|"$/g, '').trim();
+          const type: Transaction['type'] = raw === 'income' ? 'income' : raw === 'savings' ? 'savings' : 'expense';
           const catName = matches[5]?.replace(/^"|"$/g, '').trim() || 'Other';
           const details = matches[6]?.replace(/^"|"$/g, '').trim() || '';
 
@@ -198,113 +198,17 @@ export const TransactionList: React.FC<TransactionListProps> = ({
     });
 
   return (
-    <div className="glass-card animate-fade-in" style={{ animationDelay: '0.5s', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-      
-      {/* Top Header Section */}
-      <div className="flex-between" style={{ borderBottom: '1px solid var(--border-color)', paddingBottom: '1rem', flexWrap: 'wrap', gap: '1rem' }}>
-        <div>
-          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.25rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            Ledger Entries
-            <span
-              style={{
-                fontSize: '0.7rem',
-                fontWeight: 600,
-                color: 'var(--text-secondary)',
-                background: 'rgba(255, 255, 255, 0.05)',
-                padding: '0.2rem 0.5rem',
-                borderRadius: '8px',
-                border: '1px solid var(--border-color)'
-              }}
-            >
-              {filteredTransactions.length} items
-            </span>
-          </h2>
-        </div>
-        
-        {/* Header Right Actions */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', position: 'relative' }}>
-          {/* Settings Menu Dropdown Container */}
-          <div ref={settingsRef} style={{ position: 'relative' }}>
-            <button
-              className="btn btn-secondary"
-              onClick={() => setIsSettingsOpen(!isSettingsOpen)}
-              title="More Actions"
-              style={{ padding: '0.5rem', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-            >
-              <Settings size={18} style={{ color: 'var(--text-secondary)' }} />
-            </button>
+    <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
 
-            {isSettingsOpen && (
-              <div className="settings-menu">
-                <input
-                  type="file"
-                  accept=".csv"
-                  ref={fileInputRef}
-                  onChange={handleImportCSV}
-                  style={{ display: 'none' }}
-                />
-                <button
-                  className="btn btn-text flex-row"
-                  onClick={() => {
-                    fileInputRef.current?.click();
-                    setIsSettingsOpen(false);
-                  }}
-                  style={{ justifyContent: 'flex-start', fontSize: '0.85rem', width: '100%', padding: '0.45rem 0.75rem', borderRadius: '8px' }}
-                >
-                  <Upload size={14} />
-                  Import Backup
-                </button>
-                <button
-                  className="btn btn-text flex-row"
-                  onClick={() => {
-                    handleExportCSV();
-                    setIsSettingsOpen(false);
-                  }}
-                  style={{ justifyContent: 'flex-start', fontSize: '0.85rem', width: '100%', padding: '0.45rem 0.75rem', borderRadius: '8px' }}
-                >
-                  <Download size={14} />
-                  Export CSV
-                </button>
-                <button
-                  className="btn btn-text flex-row"
-                  onClick={() => {
-                    onOpenReconcile();
-                    setIsSettingsOpen(false);
-                  }}
-                  style={{ justifyContent: 'flex-start', fontSize: '0.85rem', width: '100%', padding: '0.45rem 0.75rem', borderRadius: '8px' }}
-                >
-                  <Coins size={14} />
-                  Reconcile Balances
-                </button>
-                <div style={{ height: '1px', background: 'var(--border-color)', margin: '0.2rem 0' }} />
-                <button
-                  className="btn btn-text flex-row"
-                  onClick={() => {
-                    handleClearLedger();
-                    setIsSettingsOpen(false);
-                  }}
-                  style={{ justifyContent: 'flex-start', fontSize: '0.85rem', width: '100%', padding: '0.45rem 0.75rem', borderRadius: '8px', color: 'var(--color-danger)' }}
-                >
-                  <Trash2 size={14} />
-                  Clear Ledger
-                </button>
-              </div>
-            )}
-          </div>
-
-          {/* Primary Action Button */}
-          <button
-            className="btn btn-primary flex-row"
-            onClick={onOpenAddTransaction}
-            style={{ padding: '0.5rem 1rem', fontSize: '0.85rem', borderRadius: '10px' }}
-          >
-            <Plus size={16} />
-            Log Purchase
-          </button>
-        </div>
+      {/* Header: title + entry count */}
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.6rem' }}>
+        <h2 style={{ fontSize: '1.25rem' }}>Ledger</h2>
+        <span style={{ fontSize: '0.8rem', fontWeight: 500, color: 'var(--text-tertiary)' }}>
+          {filteredTransactions.length} entries
+        </span>
       </div>
 
-      {/* Consolidated Single-Row Filter Controls */}
+      {/* Toolbar: search + filters + settings + primary action */}
       <div
         style={{
           display: 'flex',
@@ -367,10 +271,89 @@ export const TransactionList: React.FC<TransactionListProps> = ({
           <option value="amount-desc">Highest Amount</option>
           <option value="amount-asc">Lowest Amount</option>
         </select>
+
+        {/* Settings Menu Dropdown Container */}
+        <div ref={settingsRef} style={{ position: 'relative', flexShrink: 0 }}>
+          <button
+            className="btn btn-secondary"
+            onClick={() => setIsSettingsOpen(!isSettingsOpen)}
+            title="More Actions"
+            style={{ padding: '0.5rem', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+          >
+            <Settings size={18} style={{ color: 'var(--text-secondary)' }} />
+          </button>
+
+          {isSettingsOpen && (
+            <div className="settings-menu">
+              <input
+                type="file"
+                accept=".csv"
+                ref={fileInputRef}
+                onChange={handleImportCSV}
+                style={{ display: 'none' }}
+              />
+              <button
+                className="btn btn-text flex-row"
+                onClick={() => {
+                  fileInputRef.current?.click();
+                  setIsSettingsOpen(false);
+                }}
+                style={{ justifyContent: 'flex-start', fontSize: '0.85rem', width: '100%', padding: '0.45rem 0.75rem', borderRadius: '8px' }}
+              >
+                <Upload size={14} />
+                Import Backup
+              </button>
+              <button
+                className="btn btn-text flex-row"
+                onClick={() => {
+                  handleExportCSV();
+                  setIsSettingsOpen(false);
+                }}
+                style={{ justifyContent: 'flex-start', fontSize: '0.85rem', width: '100%', padding: '0.45rem 0.75rem', borderRadius: '8px' }}
+              >
+                <Download size={14} />
+                Export CSV
+              </button>
+              <button
+                className="btn btn-text flex-row"
+                onClick={() => {
+                  onOpenReconcile();
+                  setIsSettingsOpen(false);
+                }}
+                style={{ justifyContent: 'flex-start', fontSize: '0.85rem', width: '100%', padding: '0.45rem 0.75rem', borderRadius: '8px' }}
+              >
+                <Coins size={14} />
+                Reconcile Balances
+              </button>
+              <div style={{ height: '1px', background: 'var(--border-color)', margin: '0.2rem 0' }} />
+              <button
+                className="btn btn-text flex-row"
+                onClick={() => {
+                  handleClearLedger();
+                  setIsSettingsOpen(false);
+                }}
+                style={{ justifyContent: 'flex-start', fontSize: '0.85rem', width: '100%', padding: '0.45rem 0.75rem', borderRadius: '8px', color: 'var(--color-danger)' }}
+              >
+                <Trash2 size={14} />
+                Clear Ledger
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Primary Action Button */}
+        <button
+          className="btn btn-primary flex-row"
+          onClick={onOpenAddTransaction}
+          style={{ padding: '0.5rem 1rem', fontSize: '0.85rem', flexShrink: 0 }}
+        >
+          <Plus size={16} />
+          Log Purchase
+        </button>
       </div>
 
       {/* Ledger Entries List */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', maxHeight: '420px', overflowY: 'auto', paddingRight: '0.25rem' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', maxHeight: '420px', overflowY: 'auto', paddingRight: '0.25rem', borderTop: '1px solid var(--border-color)' }}>
         {filteredTransactions.length === 0 ? (
           <div style={{ padding: '3rem 1.5rem', textAlign: 'center', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.5rem' }}>
             <Info size={32} style={{ color: 'var(--text-tertiary)' }} />
@@ -380,82 +363,71 @@ export const TransactionList: React.FC<TransactionListProps> = ({
         ) : (
           filteredTransactions.map((tx) => {
             const cat = categories.find((c) => c.id === tx.categoryId);
-            const IconComponent = cat && (Icons as any)[cat.icon] ? (Icons as any)[cat.icon] : Icons.HelpCircle;
-            
+
             return (
               <div
                 key={tx.id}
                 onClick={() => onSelectTransaction(tx)}
-                className="flex-between"
                 style={{
-                  background: 'var(--bg-input)',
-                  border: '1px solid var(--border-color)',
-                  borderRadius: '12px',
-                  padding: '1rem',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.75rem',
+                  minHeight: '48px',
+                  padding: '0.35rem 0.25rem',
+                  borderBottom: '1px solid var(--border-color)',
                   cursor: 'pointer',
-                  transition: 'all var(--transition-fast)'
+                  transition: 'background var(--transition-fast)'
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.borderColor = 'var(--border-color-hover)';
-                  e.currentTarget.style.transform = 'translateY(-1px)';
-                  e.currentTarget.style.boxShadow = '0 4px 12px rgba(0,0,0,0.1)';
+                  e.currentTarget.style.background = 'var(--bg-card-hover)';
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.borderColor = 'var(--border-color)';
-                  e.currentTarget.style.transform = 'translateY(0)';
-                  e.currentTarget.style.boxShadow = 'none';
+                  e.currentTarget.style.background = 'transparent';
                 }}
               >
-                {/* Left block: Icon and Text info */}
-                <div className="flex-row" style={{ gap: '1rem', flex: 1, minWidth: 0 }}>
-                  <div
-                    style={{
-                      background: 'rgba(255, 255, 255, 0.05)',
-                      color: cat?.color || 'var(--text-secondary)',
-                      padding: '0.6rem',
-                      borderRadius: '10px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      flexShrink: 0
-                    }}
-                  >
-                    <IconComponent size={20} />
-                  </div>
-                  <div style={{ minWidth: 0 }}>
-                    <h4 style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                      {tx.title}
-                    </h4>
-                    <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                      <span>{formatDate(tx.date)}</span>
-                      <span style={{ height: '3px', width: '3px', background: 'var(--text-tertiary)', borderRadius: '50%', display: 'inline-block' }}></span>
-                      <span style={{ color: cat?.color, fontWeight: 500 }}>{cat?.name || 'Uncategorized'}</span>
-                    </p>
-                  </div>
+                {/* Category color dot */}
+                <span
+                  style={{
+                    width: '8px',
+                    height: '8px',
+                    borderRadius: '2px',
+                    background: cat?.color || 'var(--text-tertiary)',
+                    flexShrink: 0,
+                    display: 'inline-block'
+                  }}
+                />
+
+                {/* Title + meta */}
+                <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'baseline', gap: '0.6rem' }}>
+                  <span style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    {tx.title}
+                  </span>
+                  <span style={{ fontSize: '12px', color: 'var(--text-tertiary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    {formatDate(tx.date)} · {cat?.name || 'Uncategorized'}
+                  </span>
                 </div>
 
-                {/* Right block: Amount and Detail indicator */}
-                <div style={{ textAlign: 'right', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', justifyContent: 'center' }}>
-                  <p
-                    style={{
-                      fontSize: '1.05rem',
-                      fontWeight: 700,
-                      fontFamily: 'var(--font-display)',
-                      color: tx.type === 'income'
-                        ? 'var(--color-income)'
-                        : tx.type === 'savings'
-                          ? 'var(--color-primary)'
-                          : 'var(--color-expense)'
-                    }}
-                  >
-                    {tx.type === 'income' ? '+' : tx.type === 'savings' ? '→' : '-'}{formatCurrency(tx.amount)}
-                  </p>
-                  {tx.details ? (
-                    <span style={{ fontSize: '0.7rem', color: 'var(--text-tertiary)', fontWeight: 500 }}>
-                      Has Notes
-                    </span>
-                  ) : null}
-                </div>
+                {/* Notes hint + amount */}
+                {tx.details ? (
+                  <span style={{ fontSize: '11px', color: 'var(--text-tertiary)', fontWeight: 500, flexShrink: 0 }}>
+                    Notes
+                  </span>
+                ) : null}
+                <p
+                  className="money"
+                  style={{
+                    fontSize: '0.9rem',
+                    textAlign: 'right',
+                    flexShrink: 0,
+                    color: tx.type === 'income'
+                      ? 'var(--color-income)'
+                      : tx.type === 'savings'
+                        ? 'var(--color-primary)'
+                        : 'var(--text-primary)'
+                  }}
+                >
+                  {tx.type === 'income' ? '+' : tx.type === 'savings' ? '→' : '−'}{formatCurrency(tx.amount)}
+                </p>
               </div>
             );
           })

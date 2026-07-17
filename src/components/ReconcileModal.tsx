@@ -86,14 +86,14 @@ export const ReconcileModal: React.FC<ReconcileModalProps> = ({
         <div className="flex-between" style={{ marginBottom: '1.5rem', borderBottom: '1px solid var(--border-color)', paddingBottom: '0.75rem' }}>
           <div className="flex-row" style={{ gap: '0.5rem' }}>
             <Coins size={20} style={{ color: 'var(--color-primary)' }} />
-            <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem', fontWeight: 700 }}>
+            <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem', fontWeight: 600 }}>
               Reconcile Accounts
             </h3>
           </div>
           <button
             onClick={onClose}
-            style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0.25rem', borderRadius: '50%' }}
-            onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.05)'}
+            style={{ background: 'transparent', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0.25rem', borderRadius: '8px' }}
+            onMouseEnter={(e) => e.currentTarget.style.background = 'var(--bg-card-hover)'}
             onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
           >
             <X size={18} />
@@ -119,7 +119,7 @@ export const ReconcileModal: React.FC<ReconcileModalProps> = ({
           <div>
             <p style={{ fontWeight: 600, color: 'var(--text-primary)', marginBottom: '0.2rem' }}>Automatic Starting Balance Adjustment</p>
             <p style={{ lineHeight: 1.4 }}>
-              Enter the exact balances in your actual bank accounts **right now**. FlowState will compute your July 1st starting balances automatically so your historical logs align perfectly.
+              Enter the exact balances in your actual bank accounts <strong>right now</strong>. FlowState will compute your starting point automatically so your historical logs align perfectly.
             </p>
           </div>
         </div>

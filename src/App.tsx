@@ -19,7 +19,6 @@ import { CategoryForm } from './components/CategoryForm';
 import { TransactionDetailModal } from './components/TransactionDetailModal';
 import { ReconcileModal } from './components/ReconcileModal';
 import { AnalyticsView } from './components/AnalyticsView';
-import { Wallet2, BarChart2, Home, List } from 'lucide-react';
 
 function App() {
   // Load initial states from LocalStorage or seed defaults
@@ -201,134 +200,61 @@ function App() {
     await saveToLocalDb({ transactions: [] });
   };
 
+  const now = new Date();
+  const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+  const headerDate = `${now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })} · Day ${now.getDate()} of ${daysInMonth}`;
+
+  const tabs = [
+    { id: 'dashboard' as const, label: 'Dashboard' },
+    { id: 'analytics' as const, label: 'Analytics' },
+    { id: 'ledger' as const, label: 'Ledger' }
+  ];
+
   return (
     <div className="app-container">
-      {/* Premium Floating Ambient Glows */}
-      <div className="bg-glow blob-1" />
-      <div className="bg-glow blob-2" />
-      <div className="bg-glow blob-3" />
-
-      {/* 1. Integrated Premium SaaS Header */}
+      {/* Slim open header — brand, text tabs, date, theme */}
       <header
-        className="glass-card flex-between animate-fade-in"
+        className="animate-fade-in"
         style={{
-          padding: '0.75rem 1.5rem',
-          borderRadius: '16px',
           display: 'flex',
           alignItems: 'center',
-          justifyContent: 'space-between',
           flexWrap: 'wrap',
-          gap: '1rem',
-          border: '1px solid var(--border-color)',
-          background: 'var(--bg-card)',
-          boxShadow: 'var(--glow-shadow)',
-          marginBottom: '0.5rem'
+          gap: '1.5rem',
+          padding: '0.25rem 0 0.9rem',
+          borderBottom: '1px solid var(--border-color)'
         }}
       >
-        {/* Left Side: Brand Logo */}
-        <div className="flex-row" style={{ gap: '0.75rem' }}>
-          <div
-            style={{
-              background: 'linear-gradient(135deg, var(--color-primary), var(--color-primary-hover))',
-              color: 'white',
-              padding: '0.5rem',
-              borderRadius: '10px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              boxShadow: '0 4px 12px 0 hsla(250, 89%, 65%, 0.25)'
-            }}
-          >
-            <Wallet2 size={20} />
-          </div>
-          <div>
-            <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '1.3rem', fontWeight: 800, lineHeight: 1.1, margin: 0, letterSpacing: '-0.02em' }}>
-              FlowState
-            </h1>
-            <span style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', fontWeight: 500, display: 'block', letterSpacing: '0.01em' }}>
-              Personal Expense Ledger
-            </span>
-          </div>
-        </div>
+        <h1 style={{ fontSize: '1.15rem', fontWeight: 700, lineHeight: 1.1, margin: 0, letterSpacing: '-0.02em' }}>
+          Flow<span style={{ color: 'var(--color-primary)' }}>State</span>
+        </h1>
 
-        {/* Center: Integrated Navigation Tabs (Sleek Segment Control) */}
-        <div 
-          style={{
-            padding: '2px',
-            borderRadius: '10px',
-            gap: '2px',
-            display: 'flex',
-            alignItems: 'center',
-            background: 'var(--bg-input)',
-            border: '1px solid var(--border-color)'
-          }}
-        >
-          <button
-            onClick={() => setActiveTab('dashboard')}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.4rem',
-              padding: '0.4rem 0.85rem',
-              borderRadius: '7px',
-              fontSize: '0.8rem',
-              fontWeight: 600,
-              border: 'none',
-              background: activeTab === 'dashboard' ? 'var(--color-primary)' : 'transparent',
-              color: activeTab === 'dashboard' ? 'white' : 'var(--text-secondary)',
-              cursor: 'pointer',
-              transition: 'all var(--transition-fast)'
-            }}
-          >
-            <Home size={14} />
-            Dashboard
-          </button>
-          <button
-            onClick={() => setActiveTab('analytics')}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.4rem',
-              padding: '0.4rem 0.85rem',
-              borderRadius: '7px',
-              fontSize: '0.8rem',
-              fontWeight: 600,
-              border: 'none',
-              background: activeTab === 'analytics' ? 'var(--color-primary)' : 'transparent',
-              color: activeTab === 'analytics' ? 'white' : 'var(--text-secondary)',
-              cursor: 'pointer',
-              transition: 'all var(--transition-fast)'
-            }}
-          >
-            <BarChart2 size={14} />
-            Analytics
-          </button>
-          <button
-            onClick={() => setActiveTab('ledger')}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.4rem',
-              padding: '0.4rem 0.85rem',
-              borderRadius: '7px',
-              fontSize: '0.8rem',
-              fontWeight: 600,
-              border: 'none',
-              background: activeTab === 'ledger' ? 'var(--color-primary)' : 'transparent',
-              color: activeTab === 'ledger' ? 'white' : 'var(--text-secondary)',
-              cursor: 'pointer',
-              transition: 'all var(--transition-fast)'
-            }}
-          >
-            <List size={14} />
-            Ledger
-          </button>
-        </div>
+        <nav style={{ display: 'flex', alignItems: 'center', gap: '1.1rem' }}>
+          {tabs.map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              style={{
+                background: 'none',
+                border: 'none',
+                padding: '0.2rem 0 0.35rem',
+                fontFamily: 'var(--font-sans)',
+                fontSize: '0.85rem',
+                fontWeight: activeTab === tab.id ? 650 : 500,
+                color: activeTab === tab.id ? 'var(--text-primary)' : 'var(--text-tertiary)',
+                boxShadow: activeTab === tab.id ? '0 2px 0 0 var(--color-primary)' : 'none',
+                cursor: 'pointer',
+                transition: 'color var(--transition-fast)'
+              }}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </nav>
 
-        {/* Right Side: Theme Controls */}
-        <div style={{ display: 'flex', alignItems: 'center' }}>
-          <ThemeToggle />
-        </div>
+        <span style={{ marginLeft: 'auto', fontSize: '0.75rem', color: 'var(--text-tertiary)' }}>
+          {headerDate}
+        </span>
+        <ThemeToggle />
       </header>
 
       {/* 2. Main Content Tabs */}
@@ -423,7 +349,7 @@ function App() {
       {/* Footer Branding */}
       <footer style={{ marginTop: 'auto', textAlign: 'center', padding: '1.5rem 0 0 0', borderTop: '1px solid var(--border-color)' }}>
         <p style={{ fontSize: '0.75rem', color: 'var(--text-tertiary)' }}>
-          FlowState App &copy; {new Date().getFullYear()}. Crafted for university graduates seeking financial clarity.
+          FlowState &copy; {new Date().getFullYear()} — a local-first personal expense ledger.
         </p>
       </footer>
     </div>
