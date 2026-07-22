@@ -114,6 +114,9 @@ export const ChartsView: React.FC<ChartsViewProps> = ({ transactions, categories
   // ----------------------------------------
   // MONTHLY TREND CHART CALCULATIONS
   // ----------------------------------------
+  // Prose-friendly month name ("June") — chart labels keep the compact "Jun 26" form
+  const monthName = (key: string) => new Date(key + '-02T00:00:00').toLocaleString('en-US', { month: 'long' });
+
   const monthlyStats = calculateMonthlyStats(transactions);
   // Get last 6 months for graph density
   const last6MonthsStats = monthlyStats.slice(-6);
@@ -307,7 +310,7 @@ export const ChartsView: React.FC<ChartsViewProps> = ({ transactions, categories
                   {/* Inline stat band */}
                   <div className="band">
                     <div>
-                      <span className="k-label">Burn vs {lastMonth.month}</span>
+                      <span className="k-label">Burn vs {monthName(lastMonth.key)}</span>
                       <div style={{ margin: '4px 0 2px' }}>
                         <span
                           className="money"
@@ -320,7 +323,7 @@ export const ChartsView: React.FC<ChartsViewProps> = ({ transactions, categories
                         </span>
                       </div>
                       <p style={{ fontSize: '0.72rem', color: 'var(--text-tertiary)', margin: 0 }}>
-                        {formatCurrency(currentMonth.expense)} MTD vs {formatCurrency(lastMonth.expense)} in {lastMonth.month}
+                        {formatCurrency(currentMonth.expense)} MTD vs {formatCurrency(lastMonth.expense)} in {monthName(lastMonth.key)}
                       </p>
                     </div>
 
@@ -344,7 +347,7 @@ export const ChartsView: React.FC<ChartsViewProps> = ({ transactions, categories
                         </span>
                       </div>
                       <p style={{ fontSize: '0.72rem', color: 'var(--text-tertiary)', margin: 0 }}>
-                        vs {formatCurrency(lastMonthMTDTotal)} in {lastMonth.month}
+                        vs {formatCurrency(lastMonthMTDTotal)} in {monthName(lastMonth.key)}
                       </p>
                     </div>
                   </div>
@@ -379,11 +382,11 @@ export const ChartsView: React.FC<ChartsViewProps> = ({ transactions, categories
                         <span style={{ color: 'var(--text-secondary)' }}>Pace is identical through day {compareDay}.</span>
                       ) : currentMonthMTDTotal > lastMonthMTDTotal ? (
                         <span style={{ color: 'var(--color-expense)' }}>
-                          ▲ Spending pace is <strong>{pacePct.toFixed(0)}% faster</strong> than {lastMonth.month} at this point
+                          ▲ Spending pace is <strong>{pacePct.toFixed(0)}% faster</strong> than {monthName(lastMonth.key)} at this point
                         </span>
                       ) : (
                         <span style={{ color: 'var(--color-income)' }}>
-                          ▼ Spending pace is <strong>{pacePct.toFixed(0)}% slower</strong> than {lastMonth.month} at this point
+                          ▼ Spending pace is <strong>{pacePct.toFixed(0)}% slower</strong> than {monthName(lastMonth.key)} at this point
                         </span>
                       )}
                     </p>
@@ -403,11 +406,11 @@ export const ChartsView: React.FC<ChartsViewProps> = ({ transactions, categories
                     <p style={{ margin: '4px 0 0', fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
                       {(() => {
                         if (currentMonthMTDTotal < lastMonthMTDTotal) {
-                          return `Trending well — ${formatCurrency(paceDiff)} less spent than ${lastMonth.month} through day ${compareDay}.`;
+                          return `Trending well — ${formatCurrency(paceDiff)} less spent than ${monthName(lastMonth.key)} through day ${compareDay}.`;
                         } else if (currentMonthMTDTotal > lastMonthMTDTotal) {
-                          return `${currentMonth.month} is running ${formatCurrency(Math.abs(paceDiff))} over ${lastMonth.month} through day ${compareDay} — worth a look at discretionary spend.`;
+                          return `${monthName(currentMonth.key)} is running ${formatCurrency(Math.abs(paceDiff))} over ${monthName(lastMonth.key)} through day ${compareDay} — worth a look at discretionary spend.`;
                         } else {
-                          return `Dead even with ${lastMonth.month} through day ${compareDay}.`;
+                          return `Dead even with ${monthName(lastMonth.key)} through day ${compareDay}.`;
                         }
                       })()}
                     </p>
